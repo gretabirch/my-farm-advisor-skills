@@ -505,6 +505,53 @@ methodology, and your farm folder is the instantiation. For quick exploration
 without your own polygons, `bootstrap_farm_from_county.py` samples deterministic
 public fields from any county and runs the whole pipeline on them.
 
+## Assignment — one field, one season, one dashboard
+
+A worked example of the boundary-seeded flow above: the uploaded `Hodge Lawson`
+polygon (267 ac near 41.803 N, −103.589 W, Nebraska) rendered as a single
+season dashboard.
+
+**Workflow:** `field-season-dashboard` —
+[`my-farm-advisor/eda/field-season-dashboard/`](my-farm-advisor/eda/field-season-dashboard/)
+(run via `run_field_season_dashboard.py`).
+
+**Inputs** (all under the runtime `data-pipeline/` tree):
+
+| Input | Path |
+| --- | --- |
+| Field boundary | `growers/hodge-lawson-grower/farms/hodge-lawson-farm/boundary/field_boundaries.geojson` |
+| Sentinel NDVI | `.../fields/hodge-lawson/satellite/sentinel/2023/sentinel_<YYYYMMDD>/sentinel_<YYYYMMDD>_ndvi.tif` |
+| Daily weather | `.../fields/hodge-lawson/weather/daily_weather.csv` (NASA POWER) |
+| Crop year | `.../derived/tables/hodge_lawson_2023_cdl.csv` (state CDL, FIPS 31) |
+
+**Weather metrics:** seasonal precipitation total and cumulative curve, GDD
+(base 10 °C, integrated over daily mean `T2M`), heat days (`TMAX ≥ 35 °C`),
+frost days (`TMIN ≤ 0 °C`, with first/last frost dates), dry spells
+(`< 1 mm/day` for ≥ 10 days), heaviest single-day rain, and hottest day.
+
+**Dashboard output:** `eda/field-season/figures/NE-01_2023_field-season.png`
+(relative to `data-pipeline/`), with the series CSV and JSON sidecar under
+`eda/field-season/tables/` and `eda/field-season/dashboards/`.
+
+**Rerun** from the repo root:
+
+```bash
+export DATA_PIPELINE_DATA_ROOT=$HOME/my-farm-advisor-runtime
+"$DATA_PIPELINE_DATA_ROOT/data-pipeline/.venv/bin/python" \
+  my-farm-advisor/eda/field-season-dashboard/src/run_field_season_dashboard.py \
+  --grower hodge-lawson-grower --farm hodge-lawson-farm \
+  --field NE-01 --year 2023 \
+  --output-dir "$DATA_PIPELINE_DATA_ROOT/data-pipeline/eda/field-season"
+```
+
+**Known limitations:** 2023 is the newest CDL year the pipeline's policy
+allows, so later seasons need an explicit policy override. Three Sentinel
+scenes (21 Apr, 20 Jun, 20 Jul 2023) were fully cloud-masked and are skipped,
+not interpolated. Weather is NASA POWER sampled at the field centroid, not an
+on-farm station, so rainfall is spatially coarse. CDL gives one annual class
+(pixel share), not a within-season crop signal. The field and dashboard exist
+only in the runtime tree — they are not committed to this repository.
+
 ## Built to be extended — your crop, your region, your operation
 
 This catalog is a **base**, not a finished product. Every capability is a
