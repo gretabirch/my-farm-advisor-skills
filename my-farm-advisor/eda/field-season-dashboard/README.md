@@ -35,6 +35,11 @@ whole farm for one season, and `--start`/`--end` to change the season window.
 | Water | NASA POWER daily | daily rain, cumulative season rain |
 | Crop year | USDA CDL | dominant crop per year, selected season boxed |
 
+The figure annotates the NDVI peak, shades the longest dry spell on the rain
+panel, marks days at or above 35 °C, labels the heaviest rain day, and prints a
+short generated season note (peak, dry run, heat, rain, frost, totals). The same
+events and caption ship in each dashboard's JSON record.
+
 ## Contract
 
 - Sentinel-2 only; no silent Landsat substitution.

@@ -31,6 +31,11 @@ Read `GUIDE.md` for the data gates and panel semantics. For routing read
   fallbacks.
 - `src/field_season_figures.py` owns the one figure. Add a panel by editing the
   gridspec there, not by forking the renderer.
+- `src/field_season_events.py` owns event detection and caption text. Thresholds
+  are module constants (`DRY_DAY_MM`, `HEAT_C`, …); change them there and say so
+  in `GUIDE.md`, never inline in the renderer.
+- Captions are deterministic by design. Do not hand-edit a caption string in a
+  figure or sidecar; fix the rule or the threshold.
 - The farm table prefix is read off `derived/tables/*_cdl.csv`, never re-derived
   from the slug — the pipeline shortens `dekalb-demo-farm` to `dekalb_demo`.
 - Never commit runtime artefacts. Render to

@@ -152,24 +152,28 @@ def render_dashboard(
     weather: pd.DataFrame,
     crop: dict,
     lane: pd.DataFrame,
+    season_events: dict,
+    caption: list[str],
 ) -> None:
     setup_style()
 
-    fig = plt.figure(figsize=(13.2, 9.6))
+    fig = plt.figure(figsize=(13.2, 10.6))
     grid = fig.add_gridspec(
-        4,
+        5,
         1,
-        height_ratios=[3.1, 1.9, 1.4, 1.05],
+        height_ratios=[3.1, 1.9, 1.4, 1.0, 0.62],
         hspace=0.34,
         left=0.075,
         right=0.925,
-        top=0.855,
-        bottom=0.08,
+        top=0.86,
+        bottom=0.045,
     )
     ax_ndvi = fig.add_subplot(grid[0])
     ax_temp = fig.add_subplot(grid[1], sharex=ax_ndvi)
     ax_precip = fig.add_subplot(grid[2], sharex=ax_ndvi)
     ax_crop = fig.add_subplot(grid[3])
+    ax_caption = fig.add_subplot(grid[4])
+    ax_caption.axis("off")
 
     # ---------------------------------------------------------------- header
     fig.text(
@@ -263,16 +267,25 @@ def render_dashboard(
     ax_gdd.yaxis.set_major_locator(MaxNLocator(nbins=4))
     gdd_total = float(weather["gdd_cum"].iloc[-1])
     ax_gdd.set_ylim(0, max(gdd_total * 1.12, 100))
+    heat = season_events.get("heat")
+    heat_bit = ""
+    if heat:
+        heat_bit = f"{heat['days']} day" + ("" if heat["days"] == 1 else "s") + " ≥35 °C · "
     _panel_title(
         ax_temp,
-        f"Temperature and heat accumulation — season GDD {gdd_total:,.0f} °C·day (base 10 °C)",
+        f"Temperature and heat accumulation — {heat_bit}season GDD {gdd_total:,.0f} °C·day (base 10 °C)",
     )
     handles = [
         Patch(facecolor=TEMP_BAND, alpha=0.55, label="daily min–max"),
         Line2D([0], [0], color=TEMP_MEAN, lw=1.2, label="daily mean"),
         Line2D([0], [0], color=GDD_LINE, lw=1.4, label="cumulative GDD"),
     ]
-    ax_temp.legend(handles=handles, loc="upper left", ncol=3)
+    if heat:
+        handles.append(
+            Line2D([0], [0], marker="v", linestyle="none", markerfacecolor="#7F0000",
+                   markeredgecolor="none", markersize=5, label="days ≥35 °C")
+        )
+    ax_temp.legend(handles=handles, loc="upper left", ncol=4)
 
     # ------------------------------------------------------------- precip
     ax_precip.bar(wdates, weather["precip_mm"], width=0.85, color=PRECIP_BAR, alpha=0.85,
@@ -299,6 +312,53 @@ def render_dashboard(
     )
     _month_ticks(ax_precip, start, end)
     ax_precip.set_xlabel(f"{year} season (shared axis for NDVI and weather)")
+
+    # ------------------------------------------------- seasonal annotations
+    # Only events that actually cleared a threshold get ink; the caption below
+    # repeats them in words for anyone reading the figure at thumbnail size.
+    dry = season_events.get("dry_spell")
+    if dry:
+        dry_start = pd.Timestamp(dry["start"])
+        dry_end = pd.Timestamp(dry["end"])
+        ax_precip.axvspan(dry_start, dry_end, color="#E8D3A9", alpha=0.55, lw=0, zorder=0)
+        span_center = dry_start + (dry_end - dry_start) / 2
+        # Park the label at the bottom of the span: a dry spell has no bars
+        # there, while the cumulative line is high, so nothing is covered.
+        ax_precip.annotate(
+            f"{dry['days']}-day dry spell",
+            xy=(span_center, 0.04),
+            xycoords=("data", "axes fraction"),
+            ha="center",
+            va="bottom",
+            fontsize=7.5,
+            color="#8A6D3B",
+            bbox=dict(boxstyle="round,pad=0.2", facecolor="white", edgecolor="none", alpha=0.8),
+        )
+
+    heat = season_events.get("heat")
+    if heat:
+        hot_mask = weather["T2M_MAX"] >= 35.0
+        if hot_mask.any():
+            hot_dates = pd.to_datetime(weather.loc[hot_mask, "date"])
+            ax_temp.scatter(hot_dates, weather.loc[hot_mask, "T2M_MAX"], marker="v", s=22,
+                            color="#7F0000", zorder=5, linewidths=0)
+
+    heavy = season_events.get("heavy_rain")
+    if heavy:
+        hx = pd.Timestamp(heavy["date"])
+        frac = (hx - pd.Timestamp(start)).days / max((pd.Timestamp(end) - pd.Timestamp(start)).days, 1)
+        ha, dx = ("left", 3) if frac < 0.05 else ("right", -3) if frac > 0.95 else ("center", 0)
+        ax_precip.annotate(
+            f"{heavy['mm']:.0f} mm",
+            xy=(hx, heavy["mm"]),
+            xytext=(dx, 4),
+            textcoords="offset points",
+            ha=ha,
+            va="bottom",
+            fontsize=7.5,
+            color=PRECIP_CUM,
+        )
+        ax_precip.margins(y=0.14)
 
     # ----------------------------------------------------------- CDL lane
     ax_crop.set_ylim(-0.06, 1.02)
@@ -340,15 +400,28 @@ def render_dashboard(
 
     composition = " · ".join(f"{c['crop']} {c['pct']:.1f}%" for c in crop.get("composition", []))
     if composition:
-        fig.text(0.075, 0.022, f"{year} CDL composition: {composition}", fontsize=7.5, color=MUTED)
+        fig.text(0.075, 0.016, f"{year} CDL composition: {composition}", fontsize=7.5, color=MUTED)
     fig.text(
         0.925,
-        0.022,
+        0.016,
         "NDVI: Sentinel-2 · Weather: NASA POWER · Crop: USDA CDL",
         fontsize=7.5,
         color=MUTED,
         ha="right",
     )
+
+    if caption:
+        ax_caption.text(
+            0.0,
+            0.98,
+            "Season notes — " + "\n".join(caption),
+            transform=ax_caption.transAxes,
+            ha="left",
+            va="top",
+            fontsize=8.4,
+            color="#374151",
+            linespacing=1.45,
+        )
 
     path.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(path, facecolor="white")

@@ -25,6 +25,11 @@ and rain of the same week. Row 4 is annual by nature (CDL does not change within
 a season), so it is drawn as one cell per year in the same frame column instead
 of faking a within-season axis.
 
+The figure also carries auto-generated season notes: the NDVI peak, the longest
+dry spell shaded on the rain panel, heat days marked on the temperature panel,
+the heaviest rain day labelled, and a short caption under the crop lane naming
+those events and the season totals.
+
 ## When to use this workflow
 
 - "What did IL-05 look like in 2023?" — one field, one season.
@@ -103,10 +108,28 @@ bare number (`5`). `--start`/`--end` override the season window (default
 
 `manifest.json` is the hand-off contract. Each dashboard record carries the
 crop and its composition, NDVI peak date/value, scene and weather-day counts,
-season GDD and rain totals, sensor provenance, and the figure path. Re-running
-one field updates that record in place; other fields in the same output
-directory are kept. `--all-fields` also records any field-year it had to skip
-in a top-level `skipped` list, with the reason.
+season GDD and rain totals, sensor provenance, the detected `events`, the
+generated `caption`, and the figure path. Re-running one field updates that
+record in place; other fields in the same output directory are kept.
+`--all-fields` also records any field-year it had to skip in a top-level
+`skipped` list, with the reason.
+
+## Generated notes
+
+`src/field_season_events.py` derives the events and the caption; the rules are
+plain thresholds, stated in the file and repeated here:
+
+| Event | Rule | Where it appears |
+|---|---|---|
+| NDVI peak | max scene mean | peak label + caption |
+| dry spell | longest run with < 1 mm/day, ≥ 10 days | shaded span + caption |
+| heat days | TMAX ≥ 35 °C | triangles + count in the temperature title |
+| heaviest rain | max day, when ≥ 15 mm | bar label + caption |
+| frost | TMIN ≤ 0 °C | caption only |
+
+Captions are deterministic: same inputs, same sentence. No model writes them,
+so a claim in the caption can always be traced back to the series and the rule
+that produced it.
 
 ## Reading the panels
 
@@ -118,14 +141,19 @@ in a top-level `skipped` list, with the reason.
   supply, not plant-available water.
 - **A split CDL signature** (e.g. Soybeans 52 % / Corn 46 %) is worth surfacing,
   not smoothing: the NDVI curve then mixes two canopies and the caveat says so.
+- **The dry-spell band** is meteorological (`< 1 mm/day`), not a soil-moisture or
+  crop-stress measurement; the caption quotes the run length and its total rain.
+- **Heat triangles** mark days whose maximum reached 35 °C; the count is a
+  threshold tally, not a stress index.
 
 ## Figure gate
 
 Before committing a regenerated dashboard, open the PNG and check: no empty
 panel, NDVI and weather rows share month ticks, the CDL box is visible on dark
 crop colours, the crop name in the header is legible on white (pale CDL classes
-are darkened for text), and the labels are readable at README width. Any change
-to the renderer re-triggers review of the three committed examples.
+are darkened for text), event labels do not sit on top of data or run past their
+panel edge, and the labels are readable at README width. Any change to the
+renderer re-triggers review of the three committed examples.
 
 ## Examples
 

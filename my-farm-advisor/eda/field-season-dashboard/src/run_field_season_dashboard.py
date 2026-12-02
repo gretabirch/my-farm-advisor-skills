@@ -33,6 +33,7 @@ import pandas as pd
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import field_season_data as data
+import field_season_events as events_mod
 import field_season_figures as figures
 
 STORY = (
@@ -192,6 +193,10 @@ def main(argv: list[str]) -> int:
             print(f"  skip   {label}: {str(exc).splitlines()[0]}", flush=True)
             continue
         record = bundle["record"]
+        season_events = events_mod.derive_events(bundle["weather"], bundle["ndvi"])
+        caption = events_mod.caption_lines(season_events, bundle["crop"], bundle["weather"])
+        record["events"] = season_events
+        record["caption"] = " ".join(caption)
 
         stem = f"{label}_{args.year}_field-season"
         fig_path = fig_dir / f"{stem}.png"
@@ -212,6 +217,8 @@ def main(argv: list[str]) -> int:
             weather=bundle["weather"],
             crop=bundle["crop"],
             lane=bundle["lane"],
+            season_events=season_events,
+            caption=caption,
         )
         bundle["series"].to_csv(series_path, index=False)
 
