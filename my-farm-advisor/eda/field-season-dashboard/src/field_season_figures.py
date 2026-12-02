@@ -357,6 +357,7 @@ def render_dashboard(
             va="bottom",
             fontsize=7.5,
             color=PRECIP_CUM,
+            bbox=dict(boxstyle="round,pad=0.15", facecolor="white", edgecolor="none", alpha=0.75),
         )
         ax_precip.margins(y=0.14)
 
