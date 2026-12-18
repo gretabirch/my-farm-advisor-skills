@@ -204,7 +204,21 @@ NASA POWER daily gridded weather (both fields share the same grid values). May�
 - **Lab sample locations:** positions are compass labels only (NW/NE/SE/SW); no GPS coordinates, so position-to-map-unit linkage is approximate.
 - **No calibration to in-season soil nitrate:** fall residual nitrate is a snapshot; overwinter leaching, denitrification, and spring mineralization are not measured.
 
-## 7. Runtime inputs and outputs
+## 7. Data coverage and inputs
+
+This assignment uses the same three field-scale input families as the earlier Hodge Lawson field-season walkthrough: Sentinel-2 NDVI scenes clipped to each field boundary, daily NASA POWER weather at the field centroid, and USDA CDL crop history from the farm's derived tables.
+
+| Input | Runtime paths | Coverage |
+|---|---|---|
+| Field boundaries | `boundary/field_boundaries.geojson`; `fields/bw-big/boundary/field_boundary.geojson`; `fields/steffens-north/boundary/field_boundary.geojson` | Both Broadwater fields, EPSG:4326 |
+| Sentinel-2 L2A NDVI | `fields/<slug>/satellite/sentinel/<YYYY>/sentinel_<YYYYMMDD>/sentinel_<YYYYMMDD>_ndvi.tif` (plus clipped red, NIR, SCL at 10 m) | **2021–2026** for both fields. 2021, 2022, 2024, 2025: 9 scenes each, full Mar–Nov coverage. 2023: 24 clear scenes, full Mar–Nov coverage. 2026: 7 scenes, May–Nov only (Mar–Apr missing); one empty 2026 scene directory is excluded from the manifest. Manifest coverage was repaired for every field/year. |
+| NASA POWER daily weather | `fields/<slug>/weather/daily_weather.csv`; `derived/tables/broadwater_weather_2021_2026.csv`; N model daily summaries `derived/nitrogen/<slug>_weather_2024_2026.csv` | Daily **2021-01-01 to 2026-12-31** (2,191 rows per field). Variables: `T2M`, `T2M_MAX`, `T2M_MIN`, `PRECTOTCORR`, `ALLSKY_SFC_SW_DWN`, `RH2M`, `WS10M`, sampled at each field centroid on the shared NASA POWER grid. |
+| USDA CDL crop history | `derived/tables/broadwater_2019_cdl.csv` … `broadwater_2023_cdl.csv`; `broadwater_crop_rotation.csv`; `broadwater_cdl_2019_2023_full_composition.csv` | **2019–2023** five-year window for both fields. Latest eligible CDL year is 2023 under the 2026 program data rule (external data public by 2026-02-01); shared CDL rasters for 2019–2025 are cached, but 2024–2025 are not used for this analysis. |
+
+- **Coarse rotation summary:** BW Big is Alfalfa → Alfalfa → Alfalfa → Alfalfa → Sugarbeets (2019–2023); Steffens North is Sugarbeets → Corn → Corn → Corn → Sugarbeets (2019–2023). The 2026 N budget assumes corn-on-corn on both fields based on supplied management context, not the CDL rotation prediction.
+- **Web soil maps:** the BW Big and Steffens North soil comparison pages show SSURGO map units clipped to the field boundary over an Esri World Imagery satellite basemap (Esri, Maxar, Earthstar Geographics) with the WestCo logo in the header. Imagery is visual context only and is not a model input.
+
+## 8. Runtime inputs and outputs
 
 Base path:
 
