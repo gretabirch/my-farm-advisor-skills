@@ -14,6 +14,11 @@
 - Nitrogen mineralization overview: https://toolbox-decrease-months-cell.trycloudflare.com/westcoagtech/n-mineralization.html
 - BW Big N mineralization summary: https://toolbox-decrease-months-cell.trycloudflare.com/westcoagtech/n-mineralization-bw-big.html
 - Steffens North N mineralization summary: https://toolbox-decrease-months-cell.trycloudflare.com/westcoagtech/n-mineralization-steffens-north.html
+- Soil lab reports:
+  - BW Big 2025 (25-321-0993): https://toolbox-decrease-months-cell.trycloudflare.com/westcoagtech/reports/25-321-0993.html
+  - BW Big 2026 (26-337-0784): https://toolbox-decrease-months-cell.trycloudflare.com/westcoagtech/reports/26-337-0784.html
+  - Steffens North 2025 (25-321-1044): https://toolbox-decrease-months-cell.trycloudflare.com/westcoagtech/reports/25-321-1044.html
+  - Steffens North 2026 (26-337-0783): https://toolbox-decrease-months-cell.trycloudflare.com/westcoagtech/reports/26-337-0783.html
 
 ## 1. Field and soil sampling overview
 
@@ -22,8 +27,8 @@
 | Field slug | `bw-big` | `steffens-north` |
 | Area (SSURGO clip) | 146.8 ac | 123.0 ac |
 | Surface samples | 0–8 in, four positions: NW, NE, SE, SW | 0–8 in, four positions: NW, NE, SE, SW |
-| 2025 lab report | 25-321-0993 (2025-11-19) | 25-321-1044 (2025-11-19) |
-| 2026 lab report | 26-337-0784 (2026-12-07) | 26-337-0783 (2026-12-07) |
+| 2025 lab report | [25-321-0993](https://toolbox-decrease-months-cell.trycloudflare.com/westcoagtech/reports/25-321-0993.html) (2025-11-19) | [25-321-1044](https://toolbox-decrease-months-cell.trycloudflare.com/westcoagtech/reports/25-321-1044.html) (2025-11-19) |
+| 2026 lab report | [26-337-0784](https://toolbox-decrease-months-cell.trycloudflare.com/westcoagtech/reports/26-337-0784.html) (2026-12-07) | [26-337-0783](https://toolbox-decrease-months-cell.trycloudflare.com/westcoagtech/reports/26-337-0783.html) (2026-12-07) |
 | 2025 subsoil core | 8–24 in | 8–24 in |
 | 2026 subsoil core | 8–36 in | 8–36 in |
 
